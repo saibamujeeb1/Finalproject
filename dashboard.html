@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Employer Dashboard — HireFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="container nav-inner">
+    <a href="index.html" class="nav-logo">Hire<span>Flow</span></a>
+    <ul class="nav-links" id="navMenu">
+      <li><a href="index.html"     class="nav-link">Home</a></li>
+      <li><a href="jobs.html"      class="nav-link">Browse Jobs</a></li>
+      <li><a href="dashboard.html" class="nav-link">Post a Job</a></li>
+      <li><a href="saved.html" class="nav-link">Saved Jobs</a></li>
+    </ul>
+    <div class="nav-right">
+      <button id="darkToggle" aria-label="Toggle dark mode"></button>
+      <button class="burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</nav>
+
+<!-- Page Header -->
+<div class="page-header">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a><span>›</span><span>Employer Dashboard</span></div>
+    <h1>Employer Dashboard</h1>
+    <p>Post new jobs, manage listings, and track your activity.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+
+    <!-- Stats -->
+    <div class="dash-stats" style="margin-bottom:32px;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px">
+      <div class="dash-stat">
+        <div class="dash-stat-num" id="statTotal">—</div>
+        <div class="dash-stat-label">Total Jobs</div>
+      </div>
+      <div class="dash-stat">
+        <div class="dash-stat-num" id="statFeatured">—</div>
+        <div class="dash-stat-label">Featured</div>
+      </div>
+      <div class="dash-stat">
+        <div class="dash-stat-num" id="statApplied">—</div>
+        <div class="dash-stat-label">Applications</div>
+      </div>
+      <div class="dash-stat">
+        <div class="dash-stat-num" id="statSaved">—</div>
+        <div class="dash-stat-label">Saved Jobs</div>
+      </div>
+    </div>
+
+    <div class="dash-layout">
+
+      <!-- Post Job Form -->
+      <div class="dash-card">
+        <h3 id="formTitle">📝 Post a New Job</h3>
+        <div class="form-group">
+          <label>Job Title *</label>
+          <input type="text" id="fTitle" placeholder="e.g. Senior React Developer"/>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Company Name *</label>
+            <input type="text" id="fCompany" placeholder="e.g. Acme Corp"/>
+          </div>
+          <div class="form-group">
+            <label>Location *</label>
+            <input type="text" id="fLocation" placeholder="e.g. Remote or New York, NY"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Salary</label>
+            <input type="text" id="fSalary" placeholder="e.g. $80k–$100k"/>
+          </div>
+          <div class="form-group">
+            <label>Job Type</label>
+            <select id="fType">
+              <option value="Full-time">Full-time</option>
+              <option value="Contract">Contract</option>
+              <option value="Part-time">Part-time</option>
+              <option value="Internship">Internship</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Category *</label>
+          <select id="fCategory">
+            <option value="IT">IT & Engineering</option>
+            <option value="Design">Design</option>
+            <option value="Marketing">Marketing</option>
+            <option value="Writing">Writing</option>
+            <option value="Business">Business</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Job Description</label>
+          <textarea id="fDesc" placeholder="Describe the role, responsibilities, and what makes it great…"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Requirements (one per line)</label>
+          <textarea id="fReqs" placeholder="React experience&#10;TypeScript&#10;5+ years frontend" style="min-height:80px"></textarea>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="submitForm()" id="submitBtn">Post Job →</button>
+          <button class="btn btn-ghost" onclick="resetForm()" id="cancelEditBtn" style="display:none">Cancel Edit</button>
+        </div>
+      </div>
+
+      <!-- Job Listings -->
+      <div class="dash-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--border)">
+          <h3 style="margin:0;padding:0;border:none">📋 All Job Listings</h3>
+          <div style="display:flex;align-items:center;gap:10px">
+            <input type="text" id="dashSearch" placeholder="Search listings…" style="padding:8px 12px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--bg);color:var(--text);font-size:.85rem;outline:none;width:160px" oninput="renderDashJobs()"/>
+          </div>
+        </div>
+        <div class="dash-jobs-list" id="dashJobsList"></div>
+        <div id="dashEmpty" style="display:none;text-align:center;padding:40px;color:var(--text-muted)">
+          <div style="font-size:2rem;margin-bottom:12px">📭</div>
+          <p>No jobs match your search.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="container footer-bottom">© 2025 HireFlow Inc. All rights reserved.</div>
+</footer>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <h3>✏️ Edit Job</h3>
+    <div class="form-group"><label>Job Title</label><input type="text" id="eTitle"/></div>
+    <div class="form-row">
+      <div class="form-group"><label>Company</label><input type="text" id="eCompany"/></div>
+      <div class="form-group"><label>Location</label><input type="text" id="eLocation"/></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Salary</label><input type="text" id="eSalary"/></div>
+      <div class="form-group"><label>Type</label>
+        <select id="eType">
+          <option>Full-time</option><option>Contract</option><option>Part-time</option><option>Internship</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group"><label>Category</label>
+      <select id="eCategory">
+        <option value="IT">IT & Engineering</option>
+        <option value="Design">Design</option>
+        <option value="Marketing">Marketing</option>
+        <option value="Writing">Writing</option>
+        <option value="Business">Business</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Description</label><textarea id="eDesc"></textarea></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeEditModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEdit()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal" style="max-width:400px">
+    <h3>Delete Job?</h3>
+    <p style="margin:16px 0 24px">This will permanently remove the listing. This action cannot be undone.</p>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeDeleteModal()">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmDelete()">Yes, Delete</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+let editingId  = null;
+let deletingId = null;
+
+function updateStats() {
+  document.getElementById("statTotal").textContent    = STATE.jobs.length;
+  document.getElementById("statFeatured").textContent = STATE.jobs.filter(j => j.featured).length;
+  document.getElementById("statApplied").textContent  = STATE.appliedJobs.size;
+  document.getElementById("statSaved").textContent    = STATE.savedJobs.size;
+}
+
+function renderDashJobs() {
+  const q = (document.getElementById("dashSearch").value || "").toLowerCase();
+  const jobs = q
+    ? STATE.jobs.filter(j => j.title.toLowerCase().includes(q) || j.company.toLowerCase().includes(q))
+    : STATE.jobs;
+
+  const list = document.getElementById("dashJobsList");
+  const empty = document.getElementById("dashEmpty");
+
+  if (!jobs.length) {
+    list.innerHTML = "";
+    empty.style.display = "block";
+    return;
+  }
+  empty.style.display = "none";
+
+  const catColor = { IT:"#2563EB", Design:"#7C3AED", Marketing:"#EA580C", Writing:"#059669", Business:"#0891B2" };
+  list.innerHTML = jobs.map(j => `
+    <div class="dash-job-item">
+      <div class="company-logo" style="width:36px;height:36px;font-size:.75rem;background:${catColor[j.category]}22;color:${catColor[j.category]};border-radius:8px;flex-shrink:0">${j.logo}</div>
+      <div class="dash-job-info">
+        <h4>${j.title}</h4>
+        <span>${j.company} · <span style="color:${catColor[j.category]}">${j.category}</span> · ${j.posted}</span>
+      </div>
+      <div class="dash-actions">
+        <a href="job.html?id=${j.id}" class="btn btn-ghost btn-sm" title="View">👁</a>
+        <button class="btn btn-ghost btn-sm" onclick="openEdit(${j.id})" title="Edit">✏️</button>
+        <button class="btn btn-danger btn-sm" onclick="openDelete(${j.id})" title="Delete">🗑</button>
+      </div>
+    </div>`).join("");
+}
+
+function submitForm() {
+  const title    = document.getElementById("fTitle").value.trim();
+  const company  = document.getElementById("fCompany").value.trim();
+  const location = document.getElementById("fLocation").value.trim();
+  const salary   = document.getElementById("fSalary").value.trim() || "Competitive";
+  const type     = document.getElementById("fType").value;
+  const category = document.getElementById("fCategory").value;
+  const description = document.getElementById("fDesc").value.trim();
+  const reqs     = document.getElementById("fReqs").value.trim().split("\n").map(r=>r.trim()).filter(Boolean);
+
+  if (!title || !company || !location) {
+    showToast("Please fill in the required fields.", "error"); return;
+  }
+
+  addJob({ title, company, location, salary, type, category, description, requirements: reqs });
+  showToast(`✅ "${title}" posted successfully!`);
+  resetForm();
+  renderDashJobs();
+  updateStats();
+}
+
+function resetForm() {
+  ["fTitle","fCompany","fLocation","fSalary","fDesc","fReqs"].forEach(id => document.getElementById(id).value = "");
+  document.getElementById("fType").value = "Full-time";
+  document.getElementById("fCategory").value = "IT";
+  document.getElementById("formTitle").textContent = "📝 Post a New Job";
+  document.getElementById("submitBtn").textContent = "Post Job →";
+  document.getElementById("cancelEditBtn").style.display = "none";
+  editingId = null;
+}
+
+// Edit
+function openEdit(id) {
+  const job = getJobById(id);
+  if (!job) return;
+  editingId = id;
+
+  document.getElementById("eTitle").value    = job.title;
+  document.getElementById("eCompany").value  = job.company;
+  document.getElementById("eLocation").value = job.location;
+  document.getElementById("eSalary").value   = job.salary;
+  document.getElementById("eType").value     = job.type;
+  document.getElementById("eCategory").value = job.category;
+  document.getElementById("eDesc").value     = job.description || "";
+  document.getElementById("editModal").classList.add("open");
+}
+
+function saveEdit() {
+  if (!editingId) return;
+  updateJob(editingId, {
+    title:    document.getElementById("eTitle").value.trim(),
+    company:  document.getElementById("eCompany").value.trim(),
+    location: document.getElementById("eLocation").value.trim(),
+    salary:   document.getElementById("eSalary").value.trim(),
+    type:     document.getElementById("eType").value,
+    category: document.getElementById("eCategory").value,
+    description: document.getElementById("eDesc").value.trim(),
+  });
+  showToast("Job updated successfully!");
+  closeEditModal();
+  renderDashJobs();
+  updateStats();
+}
+
+function closeEditModal() {
+  document.getElementById("editModal").classList.remove("open");
+  editingId = null;
+}
+
+// Delete
+function openDelete(id) {
+  deletingId = id;
+  document.getElementById("deleteModal").classList.add("open");
+}
+
+function confirmDelete() {
+  if (!deletingId) return;
+  deleteJob(deletingId);
+  showToast("Job deleted.", "error");
+  closeDeleteModal();
+  renderDashJobs();
+  updateStats();
+}
+
+function closeDeleteModal() {
+  document.getElementById("deleteModal").classList.remove("open");
+  deletingId = null;
+}
+
+// Close modals on overlay click
+["editModal","deleteModal"].forEach(id => {
+  document.getElementById(id).addEventListener("click", function(e) {
+    if (e.target === this) this.classList.remove("open");
+  });
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  renderDashJobs();
+  updateStats();
+});
+</script>
+</body>
+</html>

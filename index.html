@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HireFlow — Find Your Dream Job</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ── Navbar ── -->
+<nav class="navbar">
+  <div class="container nav-inner">
+    <a href="index.html" class="nav-logo">Hire<span>Flow</span></a>
+    <ul class="nav-links" id="navMenu">
+      <li><a href="index.html"     class="nav-link">Home</a></li>
+      <li><a href="jobs.html"      class="nav-link">Browse Jobs</a></li>
+      <li><a href="dashboard.html" class="nav-link">Post a Job</a></li>
+      <li><a href="saved.html" class="nav-link">Saved Jobs</a></li>
+    </ul>
+    <div class="nav-right">
+      <button id="darkToggle" aria-label="Toggle dark mode"></button>
+      <a href="jobs.html" class="btn btn-primary btn-sm">Find Jobs</a>
+      <button class="burger" id="burger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Hero ── -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="container hero-content">
+    <div class="hero-badge">
+      <span class="hero-badge-dot"></span>
+      55+ Jobs Available Right Now
+    </div>
+    <h1>Find Your <span class="accent">Dream Job</span><br/>Instantly</h1>
+    <p>Connect with top companies hiring across tech, design, marketing, and more.<br/>Your next career move starts here.</p>
+    <div class="hero-search">
+      <div class="hero-search-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </div>
+      <input type="text" id="heroSearch" placeholder="Job title, company, or keyword…" autocomplete="off"/>
+      <button class="btn btn-primary" onclick="doHeroSearch()">Search Jobs</button>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num" id="totalJobsStat">55</div><div class="stat-label">Open Positions</div></div>
+      <div class="stat-divider"></div>
+      <div class="stat"><div class="stat-num">1,200+</div><div class="stat-label">Companies</div></div>
+      <div class="stat-divider"></div>
+      <div class="stat"><div class="stat-num">98%</div><div class="stat-label">Placement Rate</div></div>
+      <div class="stat-divider"></div>
+      <div class="stat"><div class="stat-num">5</div><div class="stat-label">Job Categories</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Categories ── -->
+<section class="section-sm">
+  <div class="container">
+    <div class="section-header" style="text-align:center">
+      <span class="section-label">Explore by Category</span>
+      <h2>Find Jobs in Your Field</h2>
+    </div>
+    <div class="cats" id="homeCats">
+      <button class="cat-pill active" data-cat="All" onclick="setCat(this,'All')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        All Jobs <span class="count" id="countAll">0</span>
+      </button>
+      <button class="cat-pill" data-cat="IT" onclick="setCat(this,'IT')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        IT & Engineering <span class="count" id="countIT">0</span>
+      </button>
+      <button class="cat-pill" data-cat="Design" onclick="setCat(this,'Design')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+        Design <span class="count" id="countDesign">0</span>
+      </button>
+      <button class="cat-pill" data-cat="Marketing" onclick="setCat(this,'Marketing')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        Marketing <span class="count" id="countMarketing">0</span>
+      </button>
+      <button class="cat-pill" data-cat="Writing" onclick="setCat(this,'Writing')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        Writing <span class="count" id="countWriting">0</span>
+      </button>
+      <button class="cat-pill" data-cat="Business" onclick="setCat(this,'Business')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+        Business <span class="count" id="countBusiness">0</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ── Featured Jobs ── -->
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="section-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px">
+      <div>
+        <span class="section-label">Hot Right Now</span>
+        <h2 id="featuredTitle">Featured Jobs</h2>
+      </div>
+      <a href="jobs.html" class="btn btn-outline">View All Jobs →</a>
+    </div>
+    <div class="jobs-grid" id="featuredGrid">
+      <div class="empty-state"><div class="empty-icon">⏳</div><p>Loading jobs…</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── How it works ── -->
+<section class="section how-bg">
+  <div class="container">
+    <div class="section-header" style="text-align:center">
+      <span class="section-label">Simple Process</span>
+      <h2>How HireFlow Works</h2>
+      <p style="max-width:500px;margin:12px auto 0">Three steps to your next opportunity. No fluff, no gatekeeping.</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step">
+        <div class="step-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
+        <div class="step-num">01</div>
+        <h3>Search Jobs</h3>
+        <p>Use our powerful search and filters to find roles that match your skills, location, and salary expectations.</p>
+      </div>
+      <div class="step">
+        <div class="step-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        </div>
+        <div class="step-num">02</div>
+        <h3>Apply Instantly</h3>
+        <p>Review the full job details and apply with a single click. No lengthy forms or account walls.</p>
+      </div>
+      <div class="step">
+        <div class="step-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div class="step-num">03</div>
+        <h3>Get Hired</h3>
+        <p>Stand out with AI-powered job matching. Hear back from top companies and land your dream role.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── AI Suggestion ── -->
+<section class="section ai-section">
+  <div class="container">
+    <div class="ai-inner">
+      <div>
+        <div class="ai-label">✦ AI-Powered</div>
+        <h2>Smart Job<br/>Suggestions</h2>
+        <p>Select your top skill and our AI matches you with the most relevant open positions instantly.</p>
+        <div class="skill-grid" id="skillGrid">
+          <button class="skill-pill" onclick="triggerAI(this,'JavaScript')">JavaScript</button>
+          <button class="skill-pill" onclick="triggerAI(this,'Python')">Python</button>
+          <button class="skill-pill" onclick="triggerAI(this,'React')">React</button>
+          <button class="skill-pill" onclick="triggerAI(this,'Figma')">Figma</button>
+          <button class="skill-pill" onclick="triggerAI(this,'SEO')">SEO</button>
+          <button class="skill-pill" onclick="triggerAI(this,'Copywriting')">Copywriting</button>
+          <button class="skill-pill" onclick="triggerAI(this,'SQL')">SQL</button>
+          <button class="skill-pill" onclick="triggerAI(this,'Finance')">Finance</button>
+          <button class="skill-pill" onclick="triggerAI(this,'Sales')">Sales</button>
+          <button class="skill-pill" onclick="triggerAI(this,'Content Writing')">Content Writing</button>
+        </div>
+        <p style="color:#475569;font-size:.8rem">Click a skill to see matched jobs →</p>
+      </div>
+      <div>
+        <div id="aiResults">
+          <div style="text-align:center;padding:40px;color:#475569">
+            <div style="font-size:2rem;margin-bottom:12px">🤖</div>
+            <p>Select a skill above to see your personalized job matches.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA Banner ── -->
+<section class="section" style="background:var(--blue-50)">
+  <div class="container" style="text-align:center">
+    <span class="section-label">For Employers</span>
+    <h2>Hiring? Post Your Job in Minutes</h2>
+    <p style="max-width:480px;margin:12px auto 32px">Reach thousands of qualified candidates across every industry. No setup fees, no complexity.</p>
+    <a href="dashboard.html" class="btn btn-primary btn-lg">Post a Job Free →</a>
+  </div>
+</section>
+
+<!-- ── Footer ── -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="footer-logo">HireFlow</div>
+        <p>The modern job platform connecting ambitious talent with world-class companies.</p>
+      </div>
+      <div class="footer-col">
+        <h5>For Job Seekers</h5>
+        <ul>
+          <li><a href="jobs.html">Browse Jobs</a></li>
+          <li><a href="jobs.html?cat=IT">Tech Jobs</a></li>
+          <li><a href="jobs.html?cat=Design">Design Jobs</a></li>
+          <li><a href="jobs.html?cat=Marketing">Marketing Jobs</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>For Employers</h5>
+        <ul>
+          <li><a href="dashboard.html">Post a Job</a></li>
+          <li><a href="dashboard.html">Manage Listings</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Company</h5>
+        <ul>
+          <li><a href="#">About</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2025 HireFlow Inc. All rights reserved. Built with ♥ for ambitious people.</div>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+<script>
+let activeCat = "All";
+
+function doHeroSearch() {
+  const q = document.getElementById("heroSearch").value.trim();
+  if (q) window.location.href = `jobs.html?search=${encodeURIComponent(q)}`;
+  else window.location.href = "jobs.html";
+}
+
+document.getElementById("heroSearch").addEventListener("keydown", e => {
+  if (e.key === "Enter") doHeroSearch();
+});
+
+function updateCounts() {
+  const cats = ["All","IT","Design","Marketing","Writing","Business"];
+  cats.forEach(c => {
+    const el = document.getElementById("count" + c);
+    if (el) el.textContent = c === "All" ? STATE.jobs.length : STATE.jobs.filter(j => j.category === c).length;
+  });
+  const stat = document.getElementById("totalJobsStat");
+  if (stat) stat.textContent = STATE.jobs.length;
+}
+
+function setCat(btn, cat) {
+  activeCat = cat;
+  document.querySelectorAll(".cat-pill").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderFeatured();
+  const title = document.getElementById("featuredTitle");
+  title.textContent = cat === "All" ? "Featured Jobs" : `${cat} Jobs`;
+}
+
+function renderFeatured() {
+  const grid = document.getElementById("featuredGrid");
+  let jobs = activeCat === "All"
+    ? STATE.jobs.filter(j => j.featured).slice(0, 6)
+    : STATE.jobs.filter(j => j.category === activeCat).slice(0, 6);
+
+  if (!jobs.length) {
+    grid.innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div><h3>No jobs found</h3><p>Try a different category.</p></div>`;
+    return;
+  }
+  grid.innerHTML = jobs.map(j => buildJobCard(j)).join("");
+}
+
+function triggerAI(btn, skill) {
+  document.querySelectorAll(".skill-pill").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  const jobs = suggestJobs(skill);
+  const container = document.getElementById("aiResults");
+  if (!jobs.length) {
+    container.innerHTML = `<div style="text-align:center;padding:40px;color:#475569"><p>No matches found for "${skill}". Try another skill.</p></div>`;
+    return;
+  }
+  container.innerHTML = jobs.map(j => `
+    <div class="ai-job-card">
+      <div class="ai-job-info">
+        <h4>${j.title}</h4>
+        <span>${j.company} · ${j.location}</span>
+      </div>
+      <a href="job.html?id=${j.id}" class="btn btn-sm">View →</a>
+    </div>`).join("");
+}
+
+// Check URL for category param
+const urlParams = new URLSearchParams(location.search);
+const catParam = urlParams.get("cat");
+
+document.addEventListener("DOMContentLoaded", () => {
+  updateCounts();
+  if (catParam) {
+    const btn = document.querySelector(`[data-cat="${catParam}"]`);
+    if (btn) setCat(btn, catParam);
+    else renderFeatured();
+  } else {
+    renderFeatured();
+  }
+});
+</script>
+</body>
+</html>

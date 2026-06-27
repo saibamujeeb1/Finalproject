@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Job Details — HireFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="container nav-inner">
+    <a href="index.html" class="nav-logo">Hire<span>Flow</span></a>
+    <ul class="nav-links" id="navMenu">
+      <li><a href="index.html"     class="nav-link">Home</a></li>
+      <li><a href="jobs.html"      class="nav-link">Browse Jobs</a></li>
+      <li><a href="dashboard.html" class="nav-link">Post a Job</a></li>
+      <li><a href="saved.html" class="nav-link">Saved Jobs</a></li>
+    </ul>
+    <div class="nav-right">
+      <button id="darkToggle" aria-label="Toggle dark mode"></button>
+      <button class="burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</nav>
+
+<!-- Page Header (dynamic) -->
+<div class="page-header" id="pageHeader">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a><span>›</span><a href="jobs.html">Jobs</a><span>›</span><span id="breadTitle">Job Details</span></div>
+    <h1 id="headerTitle">Loading…</h1>
+    <p id="headerSub"></p>
+  </div>
+</div>
+
+<!-- Main -->
+<section class="section">
+  <div class="container">
+    <div id="mainContent">
+      <!-- Rendered by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- Similar Jobs -->
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-label">You May Also Like</span>
+      <h2>Similar Positions</h2>
+    </div>
+    <div class="jobs-grid" id="similarGrid"></div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="container footer-bottom">© 2025 HireFlow Inc. All rights reserved.</div>
+</footer>
+
+<!-- Apply Modal -->
+<div class="modal-overlay" id="applyModal">
+  <div class="modal">
+    <h3>Apply for <span id="modalTitle"></span></h3>
+    <p style="margin-bottom:24px;font-size:.9rem">Fill in your details and submit your application. Our team will review and get back to you within 3 business days.</p>
+    <div class="form-group"><label>Full Name</label><input type="text" id="appName" placeholder="Jane Smith"/></div>
+    <div class="form-group"><label>Email Address</label><input type="email" id="appEmail" placeholder="jane@example.com"/></div>
+    <div class="form-group"><label>LinkedIn / Portfolio URL</label><input type="url" id="appPortfolio" placeholder="https://linkedin.com/in/yourname"/></div>
+    <div class="form-group"><label>Cover Note</label><textarea id="appNote" placeholder="Why are you a great fit for this role?"></textarea></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitApp()">Submit Application →</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+let currentJob = null;
+
+function renderJob() {
+  const id = new URLSearchParams(location.search).get("id");
+  const job = getJobById(id);
+
+  if (!job) {
+    document.getElementById("mainContent").innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">😕</div>
+        <h3>Job Not Found</h3>
+        <p>This listing may have been removed or the link is incorrect.</p>
+        <a href="jobs.html" class="btn btn-primary" style="margin-top:16px">Browse All Jobs</a>
+      </div>`;
+    return;
+  }
+
+  currentJob = job;
+  document.title = `${job.title} at ${job.company} — HireFlow`;
+  document.getElementById("breadTitle").textContent = job.title;
+  document.getElementById("headerTitle").textContent = job.title;
+  document.getElementById("headerSub").textContent = `${job.company} · ${job.location} · Posted ${job.posted}`;
+
+  const catColor = { IT:"#2563EB", Design:"#7C3AED", Marketing:"#EA580C", Writing:"#059669", Business:"#0891B2" }[job.category] || "#2563EB";
+  const isSaved   = STATE.savedJobs.has(job.id);
+  const isApplied = STATE.appliedJobs.has(job.id);
+
+  const reqs = Array.isArray(job.requirements) && job.requirements.length
+    ? `<ul class="req-list">${job.requirements.map(r => `<li class="req-item"><span class="req-dot"></span>${r}</li>`).join("")}</ul>`
+    : "<p>Requirements not specified.</p>";
+
+  document.getElementById("mainContent").innerHTML = `
+    <div class="job-detail-layout">
+      <div class="detail-main">
+        <div class="detail-company">
+          <div class="detail-logo" style="background:${catColor}22;color:${catColor}">${job.logo}</div>
+          <div class="detail-meta">
+            <h2>${job.title}</h2>
+            <p style="font-size:1rem;color:var(--text-muted)">${job.company}</p>
+            <span class="category-tag" style="background:${catColor}18;color:${catColor};font-size:.75rem;font-weight:600;padding:3px 10px;border-radius:100px">${job.category}</span>
+          </div>
+        </div>
+
+        <div class="detail-info">
+          <div class="detail-info-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            ${job.location}
+          </div>
+          <div class="detail-info-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            ${job.salary}
+          </div>
+          <div class="detail-info-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+            ${job.type}
+          </div>
+          <div class="detail-info-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Posted ${job.posted}
+          </div>
+        </div>
+
+        <div class="detail-section">
+          <h4>About This Role</h4>
+          <p style="color:var(--text);line-height:1.8;font-size:.95rem">${job.description}</p>
+        </div>
+
+        <div class="detail-section">
+          <h4>Requirements</h4>
+          ${reqs}
+        </div>
+
+        <div class="apply-box">
+          ${isApplied
+            ? `<button class="btn btn-applied" disabled style="padding:14px 28px;font-size:1rem">✓ Application Submitted</button>`
+            : `<button class="btn btn-primary btn-lg" onclick="openApply()">Apply Now →</button>`}
+          <button class="btn btn-outline btn-lg ${isSaved ? "btn-primary" : ""}" id="saveBtn" onclick="toggleSaveDetail(${job.id}, this)">
+            ${isSaved ? "✓ Saved" : "♡ Save Job"}
+          </button>
+          <a href="jobs.html" class="btn btn-ghost btn-lg">← Back to Jobs</a>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <div class="detail-sidebar">
+        <div class="sidebar-card salary-card">
+          <div class="sidebar-label">Annual Salary</div>
+          <div class="salary-amount">${job.salary}</div>
+          <div style="font-size:.8rem;color:#93C5FD;margin-top:4px">${job.type}</div>
+        </div>
+
+        <div class="sidebar-card">
+          <div class="sidebar-label" style="margin-bottom:16px">Company Info</div>
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+            <div class="company-logo" style="width:44px;height:44px;background:${catColor}22;color:${catColor}">${job.logo}</div>
+            <div>
+              <div style="font-weight:600;font-size:.95rem">${job.company}</div>
+              <div style="font-size:.8rem;color:var(--text-muted)">${job.category} Company</div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;justify-content:space-between;font-size:.85rem">
+              <span style="color:var(--text-muted)">Location</span>
+              <span style="font-weight:500">${job.location}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:.85rem">
+              <span style="color:var(--text-muted)">Category</span>
+              <span style="font-weight:500">${job.category}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:.85rem">
+              <span style="color:var(--text-muted)">Job Type</span>
+              <span style="font-weight:500">${job.type}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar-card">
+          <div class="sidebar-label" style="margin-bottom:12px">Share This Job</div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-ghost btn-sm" style="flex:1;justify-content:center" onclick="copyLink()">🔗 Copy Link</button>
+            <button class="btn btn-ghost btn-sm" style="flex:1;justify-content:center" onclick="shareLinkedIn()">in Share</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+
+  renderSimilar(job);
+}
+
+function renderSimilar(job) {
+  const similar = STATE.jobs.filter(j => j.category === job.category && j.id !== job.id).slice(0, 3);
+  document.getElementById("similarGrid").innerHTML = similar.map(j => buildJobCard(j, true)).join("") ||
+    `<p style="color:var(--text-muted)">No similar jobs right now.</p>`;
+}
+
+function openApply() {
+  document.getElementById("modalTitle").textContent = currentJob?.title;
+  document.getElementById("applyModal").classList.add("open");
+}
+
+function closeModal() {
+  document.getElementById("applyModal").classList.remove("open");
+}
+
+function submitApp() {
+  const name  = document.getElementById("appName").value.trim();
+  const email = document.getElementById("appEmail").value.trim();
+  if (!name || !email) { showToast("Please fill in your name and email.", "error"); return; }
+
+  applyToJob(currentJob.id);
+  closeModal();
+  showToast("🎉 Application submitted! Good luck!");
+  // Refresh UI
+  renderJob();
+}
+
+function toggleSaveDetail(id, btn) {
+  toggleSave(id);
+  const isSaved = STATE.savedJobs.has(Number(id));
+  btn.textContent = isSaved ? "✓ Saved" : "♡ Save Job";
+  btn.classList.toggle("btn-primary", isSaved);
+  btn.classList.toggle("btn-outline", !isSaved);
+  showToast(isSaved ? "Job saved!" : "Removed from saved");
+}
+
+function copyLink() {
+  navigator.clipboard.writeText(location.href).then(() => showToast("Link copied to clipboard!"));
+}
+
+function shareLinkedIn() {
+  window.open(`https://linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(location.href)}`, "_blank");
+}
+
+// Close modal on overlay click
+document.getElementById("applyModal").addEventListener("click", function(e) {
+  if (e.target === this) closeModal();
+});
+
+document.addEventListener("DOMContentLoaded", renderJob);
+</script>
+</body>
+</html>

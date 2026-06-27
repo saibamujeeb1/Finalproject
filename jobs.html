@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Browse Jobs — HireFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="container nav-inner">
+    <a href="index.html" class="nav-logo">Hire<span>Flow</span></a>
+    <ul class="nav-links" id="navMenu">
+      <li><a href="index.html"     class="nav-link">Home</a></li>
+      <li><a href="jobs.html"      class="nav-link">Browse Jobs</a></li>
+      <li><a href="dashboard.html" class="nav-link">Post a Job</a></li>
+      <li><a href="saved.html" class="nav-link">Saved Jobs</a></li>
+    </ul>
+    <div class="nav-right">
+      <button id="darkToggle" aria-label="Toggle dark mode"></button>
+      <button class="burger" id="burger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- Page Header -->
+<div class="page-header">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">Home</a><span>›</span><span>Browse Jobs</span></div>
+    <h1>Browse All Jobs</h1>
+    <p id="resultsCount">Showing all available positions</p>
+  </div>
+</div>
+
+<!-- Main -->
+<section class="section">
+  <div class="container">
+    <div class="jobs-layout">
+
+      <!-- Sidebar Filters -->
+      <aside class="filter-sidebar">
+        <h4>🎯 Filter Jobs</h4>
+        <div class="filter-group">
+          <label>Search</label>
+          <div class="search-bar-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="searchInput" placeholder="Title, company, location…"/>
+          </div>
+        </div>
+        <div class="filter-group">
+          <label>Category</label>
+          <select id="catSelect">
+            <option value="All">All Categories</option>
+            <option value="IT">IT & Engineering</option>
+            <option value="Design">Design</option>
+            <option value="Marketing">Marketing</option>
+            <option value="Writing">Writing</option>
+            <option value="Business">Business</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Salary Range</label>
+          <select id="salarySelect">
+            <option value="All">Any Salary</option>
+            <option value="0-60000">Under $60k</option>
+            <option value="60000-100000">$60k – $100k</option>
+            <option value="100000+">$100k+</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Job Type</label>
+          <select id="typeSelect">
+            <option value="All">All Types</option>
+            <option value="Full-time">Full-time</option>
+            <option value="Contract">Contract</option>
+          </select>
+        </div>
+        <button class="btn btn-outline" style="width:100%;justify-content:center" onclick="clearFilters()">Clear Filters</button>
+
+        <div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--border)">
+          <h4 style="margin-bottom:12px;font-size:.9rem">Quick Picks</h4>
+          <div style="display:flex;flex-wrap:wrap;gap:8px" id="quickPicks"></div>
+        </div>
+      </aside>
+
+      <!-- Jobs Grid -->
+      <div>
+        <!-- Category tabs -->
+        <div class="cats" style="justify-content:flex-start;margin-bottom:24px" id="catTabs">
+          <button class="cat-pill active" data-cat="All"       onclick="tabCat(this,'All')">All</button>
+          <button class="cat-pill" data-cat="IT"               onclick="tabCat(this,'IT')">IT</button>
+          <button class="cat-pill" data-cat="Design"           onclick="tabCat(this,'Design')">Design</button>
+          <button class="cat-pill" data-cat="Marketing"        onclick="tabCat(this,'Marketing')">Marketing</button>
+          <button class="cat-pill" data-cat="Writing"          onclick="tabCat(this,'Writing')">Writing</button>
+          <button class="cat-pill" data-cat="Business"         onclick="tabCat(this,'Business')">Business</button>
+        </div>
+
+        <!-- Sort bar -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px">
+          <span id="jobCount" style="font-size:.875rem;color:var(--text-muted)">0 jobs found</span>
+          <div style="display:flex;align-items:center;gap:10px">
+            <label style="font-size:.85rem;color:var(--text-muted)">Sort:</label>
+            <select id="sortSelect" style="padding:8px 12px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--surface);color:var(--text);font-size:.85rem;outline:none" onchange="render()">
+              <option value="default">Default</option>
+              <option value="featured">Featured First</option>
+              <option value="newest">Newest</option>
+              <option value="salary">Highest Salary</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="jobs-grid" id="jobsGrid"></div>
+        <div class="pagination" id="pagination"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="container footer-bottom">© 2025 HireFlow Inc. All rights reserved.</div>
+</footer>
+
+<script src="app.js"></script>
+<script>
+const PAGE_SIZE = 9;
+let page = 1;
+let filtered = [];
+
+const searchEl  = document.getElementById("searchInput");
+const catEl     = document.getElementById("catSelect");
+const salaryEl  = document.getElementById("salarySelect");
+const typeEl    = document.getElementById("typeSelect");
+const sortEl    = document.getElementById("sortSelect");
+
+function getFilters() {
+  return {
+    search: searchEl.value,
+    category: catEl.value,
+    salary: salaryEl.value,
+    type: typeEl.value,
+  };
+}
+
+function applySort(jobs) {
+  const sort = sortEl.value;
+  if (sort === "featured") return [...jobs].sort((a,b) => (b.featured?1:0) - (a.featured?1:0));
+  if (sort === "newest")   return [...jobs].sort((a,b) => a.id > b.id ? -1 : 1);
+  if (sort === "salary") {
+    return [...jobs].sort((a,b) => {
+      const avg = s => { const n = s.replace(/[^0-9–]/g,"").split("–").map(x=>parseInt(x)*1000); return n.reduce((a,b)=>a+b,0)/n.length; };
+      return avg(b.salary) - avg(a.salary);
+    });
+  }
+  return jobs;
+}
+
+function render() {
+  const f = getFilters();
+  filtered = filterJobs({ search: f.search, category: f.category, salary: f.salary });
+  if (f.type !== "All") filtered = filtered.filter(j => j.type === f.type);
+  filtered = applySort(filtered);
+
+  const total = filtered.length;
+  const pages = Math.ceil(total / PAGE_SIZE);
+  if (page > pages) page = 1;
+
+  document.getElementById("jobCount").textContent = `${total} job${total !== 1 ? "s" : ""} found`;
+  document.getElementById("resultsCount").textContent = `Showing ${total} of ${STATE.jobs.length} positions`;
+
+  const slice = filtered.slice((page-1)*PAGE_SIZE, page*PAGE_SIZE);
+  const grid = document.getElementById("jobsGrid");
+  if (!slice.length) {
+    grid.innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div><h3>No jobs found</h3><p>Try adjusting your search or filters.</p><button class="btn btn-outline" onclick="clearFilters()" style="margin-top:16px">Clear Filters</button></div>`;
+  } else {
+    grid.innerHTML = slice.map(j => buildJobCard(j)).join("");
+  }
+
+  // Pagination
+  const pag = document.getElementById("pagination");
+  pag.innerHTML = "";
+  if (pages > 1) {
+    const prev = document.createElement("button");
+    prev.className = "page-btn"; prev.textContent = "←"; prev.disabled = page === 1;
+    prev.onclick = () => { page--; render(); window.scrollTo(0,0); };
+    pag.appendChild(prev);
+
+    for (let i = 1; i <= pages; i++) {
+      const btn = document.createElement("button");
+      btn.className = `page-btn ${i === page ? "active" : ""}`;
+      btn.textContent = i;
+      btn.onclick = (p => () => { page = p; render(); window.scrollTo(0,0); })(i);
+      pag.appendChild(btn);
+    }
+
+    const next = document.createElement("button");
+    next.className = "page-btn"; next.textContent = "→"; next.disabled = page === pages;
+    next.onclick = () => { page++; render(); window.scrollTo(0,0); };
+    pag.appendChild(next);
+  }
+}
+
+function tabCat(btn, cat) {
+  document.querySelectorAll("#catTabs .cat-pill").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  catEl.value = cat;
+  page = 1;
+  render();
+}
+
+function clearFilters() {
+  searchEl.value = "";
+  catEl.value = "All";
+  salaryEl.value = "All";
+  typeEl.value = "All";
+  sortEl.value = "default";
+  document.querySelectorAll("#catTabs .cat-pill").forEach(b => b.classList.toggle("active", b.dataset.cat === "All"));
+  page = 1;
+  render();
+}
+
+// Quick pick badges
+function renderQuickPicks() {
+  const locations = [...new Set(STATE.jobs.map(j => j.location.split(",")[0]))].slice(0,6);
+  document.getElementById("quickPicks").innerHTML = locations.map(loc =>
+    `<button class="cat-pill" style="font-size:.75rem;padding:5px 12px" onclick="quickSearch('${loc}')">${loc}</button>`
+  ).join("");
+}
+
+function quickSearch(term) {
+  searchEl.value = term;
+  catEl.value = "All";
+  page = 1;
+  render();
+}
+
+// Live search
+[searchEl, catEl, salaryEl, typeEl].forEach(el => {
+  el.addEventListener("input", () => { page = 1; render(); });
+});
+
+// Init with URL params
+document.addEventListener("DOMContentLoaded", () => {
+  const params = new URLSearchParams(location.search);
+  if (params.get("search")) searchEl.value = params.get("search");
+  if (params.get("cat")) {
+    catEl.value = params.get("cat");
+    const tab = document.querySelector(`#catTabs [data-cat="${params.get("cat")}"]`);
+    if (tab) { document.querySelectorAll("#catTabs .cat-pill").forEach(b => b.classList.remove("active")); tab.classList.add("active"); }
+  }
+  renderQuickPicks();
+  render();
+});
+</script>
+</body>
+</html>

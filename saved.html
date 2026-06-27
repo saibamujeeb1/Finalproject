@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Saved Jobs | HireFlow</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+
+/* HERO */
+.saved-hero{
+    padding:90px 20px;
+    text-align:center;
+    background:linear-gradient(135deg,#2563eb,#1d4ed8);
+    color:#fff;
+}
+
+.saved-hero h1{
+    font-size:3rem;
+    margin-bottom:10px;
+    color:#fff;
+}
+
+.saved-hero p{
+    font-size:1.1rem;
+    color:#fff;
+    opacity:1;
+    max-width:700px;
+    margin:0 auto;
+}
+
+/* CONTAINER */
+.saved-container{
+    padding:60px 20px;
+}
+
+/* HEADER */
+.saved-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:30px;
+    flex-wrap:wrap;
+    gap:10px;
+}
+
+.saved-header h2{
+    font-size:2rem;
+    color:#111827;
+}
+
+#savedCount{
+    background:#2563eb;
+    color:#fff;
+    padding:8px 16px;
+    border-radius:999px;
+    font-weight:600;
+}
+
+/* GRID */
+.jobs-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+    gap:20px;
+}
+
+/* EMPTY */
+.empty-state{
+    text-align:center;
+    padding:100px 20px;
+}
+
+.empty-state h2{
+    font-size:2rem;
+    color:#111827;
+}
+
+.empty-state p{
+    color:#4b5563;
+    margin-top:10px;
+}
+
+/* BACK BUTTON */
+.back-bottom{
+    display:flex;
+    justify-content:center;
+    padding:60px 20px 40px;
+}
+
+.back-btn{
+    padding:12px 25px;
+    background:linear-gradient(135deg,#2563eb,#1d4ed8);
+    color:#fff;
+    text-decoration:none;
+    border-radius:50px;
+    font-weight:600;
+    transition:0.3s;
+    box-shadow:0 10px 20px rgba(37,99,235,0.25);
+}
+
+.back-btn:hover{
+    transform:translateY(-3px);
+}
+
+/* MOBILE */
+@media(max-width:768px){
+    .saved-hero h1{
+        font-size:2rem;
+    }
+
+    .saved-header{
+        flex-direction:column;
+        align-items:flex-start;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="container nav-inner">
+
+    <a href="index.html" class="nav-logo">
+      Hire<span>Flow</span>
+    </a>
+
+    <ul class="nav-links" id="navMenu">
+      <li><a href="index.html" class="nav-link">Home</a></li>
+      <li><a href="jobs.html" class="nav-link">Browse Jobs</a></li>
+      <li><a href="dashboard.html" class="nav-link">Post a Job</a></li>
+      <li><a href="saved.html" class="nav-link active">Saved Jobs</a></li>
+    </ul>
+
+    <div class="nav-right">
+      <button id="darkToggle"></button>
+      <a href="jobs.html" class="btn btn-primary btn-sm">Find Jobs</a>
+      <button class="burger" id="burger">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="saved-hero">
+  <h1>Saved Jobs</h1>
+  <p>All your bookmarked opportunities are stored here for quick access.</p>
+</section>
+
+<!-- SAVED JOBS -->
+<section class="saved-container container">
+
+  <div class="saved-header">
+    <h2>Your Saved Jobs</h2>
+    <span id="savedCount">0 Saved</span>
+  </div>
+
+  <div id="savedJobsContainer" class="jobs-grid"></div>
+
+</section>
+
+<!-- BACK BUTTON (ONLY ONCE - FIXED ISSUE) -->
+<div class="back-bottom">
+    <a href="jobs.html" class="back-btn">← Back to Jobs</a>
+</div>
+
+<script src="app.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+    const container = document.getElementById("savedJobsContainer");
+    const count = document.getElementById("savedCount");
+
+    const savedJobs = STATE.jobs.filter(job =>
+        STATE.savedJobs.has(job.id)
+    );
+
+    count.textContent = `${savedJobs.length} Saved`;
+
+    if(savedJobs.length === 0){
+        container.innerHTML = `
+            <div class="empty-state">
+                <h2>No Saved Jobs Yet</h2>
+                <p>Click bookmark icon on jobs to save them here.</p>
+            </div>
+        `;
+        return;
+    }
+
+    container.innerHTML = savedJobs
+        .map(job => buildJobCard(job))
+        .join("");
+
+});
+</script>
+
+</body>
+</html>
